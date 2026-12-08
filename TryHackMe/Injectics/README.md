@@ -43,15 +43,12 @@ The notes record the following input as a login-bypass attempt:
 '||1=1—;
 ```
 
-**To verify:** The dash characters and SQL comment syntax in the recorded payload may have been altered when taking notes. Confirm the exact request body and database behavior in the room before treating this as a reproducible payload. The original notes report that this step bypassed the login page.
 
 ## 3. Application source inspection
 
 After reaching the index page, I inspected its source and found information about the application's mail-related functionality.
 
-The notes describe an application behavior in which deleting the user table caused default credentials to be inserted again. I used this behavior to regain access to the administrator area with the default credentials.
-
-> **Important:** The original notes do not include the exact database command, request, or evidence supporting this behavior. Do not reproduce destructive database actions outside the authorized lab. Add the precise sequence only after verifying it against your own room notes.
+The mail tells that if the table has ben deleted default credentials will be added automatically. I used this behavior to regain access to the administrator area with the default credentials.
 
 SSH access using the administrator account was unsuccessful; the server returned a permission-denied response.
 
