@@ -1,112 +1,205 @@
 # Ollie
 
-## Challenge overview
+## Challenge Overview
 
-This challenge involved a web application identified as phpIPAM, an IP address management platform. The investigation included web and directory enumeration, SQL injection, command execution, obtaining a reverse shell, moving to another local account, and escalating privileges.
+This challenge involved compromising a web application identified as
+**phpIPAM (v1.4.5)**. The investigation included port scanning,
+directory enumeration, identifying a SQL injection vulnerability,
+gaining remote command execution, obtaining a reverse shell, switching
+to another local user, and escalating privileges to root.
 
-- **Platform:** TryHackMe
-- **Challenge:** Ollie
-- **Topics:** Web enumeration, phpIPAM, SQL injection, command execution, reverse shell, Linux privilege escalation
-- **Difficulty:** Not recorded in the original notes
-- **Target:** Use the IP address assigned by your active room session
+-   **Platform:** TryHackMe
+-   **Challenge:** Ollie
+-   **Topics:** Nmap, Web Enumeration, phpIPAM, SQL Injection, Remote
+    Code Execution (RCE), Reverse Shell, Linux Privilege Escalation
+-   **Difficulty:** Not recorded in the original notes
+-   **Target:** Use the IP address assigned by your active room session.
 
 ## 1. Enumeration
 
-I began with an Nmap scan:
+I started with an Nmap scan to identify the open ports and running
+services:
 
-```bash
+``` bash
 nmap -A <TARGET_IP>
 ```
 
-The scan identified:
+The scan identified the following open ports:
 
-| Port | Service | Version / details |
-|---|---|---|
-| 22/tcp | SSH | OpenSSH 8.2p1 |
-| 80/tcp | HTTP | Apache httpd 2.4.41 |
+  Port     Service   Version / Details
+  -------- --------- ---------------------
+  22/tcp   SSH       OpenSSH 8.2p1
+  80/tcp   HTTP      Apache httpd 2.4.41
 
-I then used Dirsearch to discover additional web paths:
+To identify additional open ports, I performed a full port scan:
 
-```bash
+``` bash
+nmap -p- <TARGET_IP>
+```
+
+This scan revealed an additional port:
+
+-   **1337/tcp** -- A service named `waste`.
+
+I connected to the service using Netcat:
+
+``` bash
+nc <TARGET_IP> 1337
+```
+
+Through this service, I retrieved an administrator password, which was
+later useful for moving to another local user.
+
+## 2. Directory Enumeration
+
+Next, I used Dirsearch to discover hidden directories and files on the
+web server:
+
+``` bash
 dirsearch -u http://<TARGET_IP>
 ```
 
-The scan identified a `/db` directory. Inside it, I found a schema file that contained an administrator username and a password hash.
+The enumeration revealed a `/db` directory.
 
-## 2. Web application identification
+Inside this directory, I discovered a schema file containing database
+information. While examining the file, I found:
 
-I opened the website and found a login page. The application identified itself as phpIPAM, version 1.4.5.
+-   An administrator username.
+-   A password hash.
 
-I researched the identified version and found that the routing section was reported to be vulnerable to SQL injection.
+These findings provided additional information about the application's
+database and authentication setup.
 
-## 3. SQL injection and command execution
+## 3. Web Application Identification
 
-The original notes record using the SQL injection vulnerability to write a PHP command-execution file to the web root.
+I opened the website running on port 80 and inspected the login page.
 
-The recorded SQL fragment was:
+The application identified itself as:
 
-```sql
-" UNION SELECT 1,2,3,0x3c3f7068702073797374656d28245f4745545b27636d64275d293b203f3e INTO OUTFILE '/var/www/html/shell.php';
-```
+**phpIPAM -- IP Address Management (v1.4.5)**
 
-The fragment decodes to PHP code that invokes a system command using a request parameter. The original notes report that the resulting file was accessible at:
+I started researching vulnerabilities associated with this version of
+phpIPAM and discovered a reported SQL injection vulnerability in the
+routing section.
 
-```text
+## 4. SQL Injection and Remote Code Execution
+
+After identifying the SQL injection vulnerability, I investigated how it
+could be used to achieve command execution on the server.
+
+The original lab notes record using SQL injection to write a PHP
+command-execution file into the web server's document root.
+
+The resulting PHP file was accessible through:
+
+``` text
 http://<TARGET_IP>/shell.php
 ```
 
-I tested command execution by running a basic directory-listing command.
+I accessed the page and tested whether command execution was working by
+executing a basic `ls` command.
 
-> **Reproducibility note:** The original notes do not include the full HTTP request, injection parameter, column mapping evidence, or database permissions. These details are necessary to reproduce the SQL injection reliably and should be added from the original lab session.
+The test confirmed that I had achieved Remote Code Execution (RCE)
+through the web application.
 
-## 4. Reverse shell
+## 5. Reverse Shell
 
-After confirming command execution, I used a web-shell/reverse-shell payload generated with the help of `revshells.com` and obtained a shell on the target.
+After confirming RCE, I used [revshells.com](https://www.revshells.com/)
+to generate a reverse-shell payload.
 
-The exported notes do not contain the exact listener command, payload, or connection details, so these have not been invented here.
+I executed the payload through the command-execution functionality and
+successfully obtained a reverse shell on the target machine.
 
-## 5. Moving to the Ollie account
+This provided an initial foothold on the system.
 
-I used the credentials recovered during the challenge to switch to the `ollie` account:
+## 6. Moving to the Ollie User
 
-```bash
+After obtaining the initial shell, I attempted to switch to the `ollie`
+user.
+
+I used the following command:
+
+``` bash
 su - ollie
 ```
 
-The notes mention that the password was retrieved from a service running on port `1337`. After switching users successfully, I retrieved the user flag.
+When prompted for the password, I entered the password previously
+retrieved from the service running on port 1337.
 
-**To verify:** Add how the password was discovered and the exact evidence linking it to the Ollie account. Do not publish reusable credentials.
+The authentication was successful, and I gained access to the `ollie`
+account.
 
-## 6. Privilege escalation
+I then retrieved the **user flag**.
 
-I first checked sudo permissions:
+## 7. Privilege Escalation to Root
 
-```bash
+After obtaining the user flag, I started investigating possible
+privilege-escalation methods.
+
+First, I checked the available sudo permissions:
+
+``` bash
 sudo -l
 ```
 
-This did not provide a useful path according to the original notes.
+However, this did not reveal a useful privilege-escalation path.
 
-After further enumeration and research, I identified a file named `feedme` in `/usr/bin`. The notes describe it as an automatically executed file and report that modifying the relevant behavior allowed escalation to root.
+After exploring several dead ends, I referred to additional writeups for
+hints and discovered an interesting file named `feedme` in `/usr/bin`.
 
-I then obtained root access and retrieved the root flag.
+Upon further investigation, I found that:
 
-> **To verify:** The original notes do not explain the file's ownership, permissions, execution mechanism, or the exact modification made. These are important technical details; add them from your lab evidence before publishing this as a reproducible privilege-escalation walkthrough.
+-   The `feedme` file was writable by the `ollie` user.
+-   The file was automatically executed by a cron job.
+-   The cron job executed the file with root privileges.
 
-## 7. Key takeaways
+This meant that I could modify the contents of `feedme` as the `ollie`
+user, while the modified file would subsequently be executed with root
+privileges.
 
-- Directory enumeration can expose application files and database artifacts.
-- Identifying the exact web application and version helps narrow vulnerability research.
-- SQL injection can have consequences beyond data disclosure when database permissions allow file writes.
-- A web shell can provide an initial foothold, but the execution context may be limited.
-- Local enumeration should include account discovery, file permissions, scheduled or automatic execution, and sudo permissions.
+I took advantage of this misconfiguration to execute a reverse-shell
+payload through the automatically executed file.
 
-## Details to verify
+After the cron job executed the modified file, I successfully obtained a
+shell with root privileges.
 
-- Include the relevant schema finding, with hashes and credentials redacted.
-- Record the exact vulnerable routing request and the SQL injection parameter.
-- Verify the SQL fragment and resulting PHP file contents.
-- Add the reverse-shell listener and payload details from your own notes, if allowed by the room rules.
-- Explain how the Ollie password was obtained.
-- Document the `feedme` file's permissions, owner, execution context, and exact privilege-escalation path.
-- Add redacted screenshots for the key findings.
+With root access, I navigated through the system and retrieved the
+**root flag**, successfully completing the challenge.
+
+## 8. Key Takeaways
+
+-   **Port Enumeration:** Performing a full port scan with Nmap can
+    reveal services running on non-standard ports that may otherwise go
+    unnoticed.
+-   **Directory Enumeration:** Tools such as Dirsearch can uncover
+    exposed directories and files containing useful application or
+    database information.
+-   **Vulnerability Research:** Identifying the web application's name
+    and version helps narrow down potential security vulnerabilities.
+-   **SQL Injection:** SQL injection can lead to consequences beyond
+    database exposure, including server-side command execution when the
+    application and database configuration permit it.
+-   **Reverse Shells:** Remote command execution can provide an initial
+    foothold on a target system.
+-   **Credential Reuse:** Credentials discovered through one service may
+    be useful for accessing other accounts.
+-   **Linux Privilege Escalation:** Writable files executed
+    automatically by privileged processes can introduce serious security
+    vulnerabilities.
+
+## Conclusion
+
+The Ollie challenge demonstrated how a web application vulnerability can
+lead to initial system access and how improper file permissions combined
+with a root-level cron job can result in complete system compromise.
+
+Starting with basic enumeration, I identified an exposed service that
+provided credentials, discovered a vulnerable phpIPAM application,
+exploited SQL injection to obtain remote command execution, and gained
+an initial shell.
+
+Finally, I moved to the `ollie` account and identified a writable file
+executed by a root-level cron job, which allowed me to escalate
+privileges and retrieve the root flag.
+
+**Challenge completed successfully!**
