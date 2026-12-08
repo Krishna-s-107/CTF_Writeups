@@ -101,10 +101,3 @@ This indicated that Alison could run commands as any user, including root. I use
 - Configuration files may contain sensitive information that enables lateral movement.
 - Always inspect `sudo -l` when assessing Linux privilege boundaries.
 
-## Details to verify
-
-- Record the exact Nmap output and the precise PostgreSQL version.
-- Add the exact LinPEAS finding that identified Alison's account information, without exposing reusable credentials.
-- Add the exact commands used to transfer and execute LinPEAS.
-- Add screenshots with sensitive credentials and flags redacted, if publication rules require it.
-- The original notes mention both a `user.txt` discovery and later access as Alison; clarify which account owned the user flag and how it was retrieved.
