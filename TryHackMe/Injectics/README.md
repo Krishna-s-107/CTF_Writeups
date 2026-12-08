@@ -100,10 +100,3 @@ The challenge's final flag was obtained using this technique. The flag value its
 - A harmless arithmetic expression can help identify server-side template evaluation.
 - SSTI can become severe when an attacker can reach dangerous template functionality.
 
-## Details to verify
-
-- Confirm the exact SQL injection payload and request parameter from Caido history.
-- Document the exact application behavior involving the user table and default credentials.
-- Include the relevant `composer.json` dependency/version evidence, if available.
-- Confirm the Twig payload syntax and the exact request location where it was evaluated.
-- Add a redacted screenshot of the successful SSTI test and the final challenge result.
