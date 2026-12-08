@@ -18,7 +18,7 @@ I began with an Nmap scan:
 nmap -A <TARGET_IP>
 ```
 
-The original notes report two open ports: 20 and 80. The service details and complete scan output were not included in the export.
+The original notes report two open ports: 22 and 80. The service details and complete scan output were not included in the export.
 
 I opened the website and found a page showing a person named Ryan, a photograph, and social-media links. The home page did not reveal an obvious path forward.
 
@@ -105,11 +105,3 @@ I continued investigating the older Ubuntu environment and identified a kernel v
 - Legacy CGI and Bash configurations can introduce serious security risks.
 - A successful remote command execution vulnerability may provide an initial low-privilege shell.
 - Kernel version and configuration checks can be important during Linux privilege-escalation assessment.
-
-## Details to verify
-
-- Add the full Nmap output and identify the service on port 20.
-- Confirm whether `/cgi-bin/test.cgi` or `/cgi-bin/admin.cgi` was vulnerable.
-- Verify the Shellshock request format and correct the apparent `/betc/passwd` transcription error using your original evidence.
-- Record the exact kernel version and CVE or vulnerability identifier used for privilege escalation.
-- Add redacted screenshots of the exposed key, vulnerability confirmation, initial shell, and privilege-escalation result.
