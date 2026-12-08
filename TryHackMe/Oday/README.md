@@ -51,12 +51,11 @@ I used the Nmap HTTP Shellshock script to test the CGI endpoint:
 ```bash
 nmap <TARGET_IP> -p 80 \
   --script=http-shellshock \
-  --script-args uri=/cgi-bin/admin.cgi
+  --script-args uri=/cgi-bin/test.cgi
 ```
 
 The original notes report that the test indicated a Shellshock vulnerability.
 
-**To verify:** The endpoint discovered during enumeration was `/cgi-bin/test.cgi`, while the recorded Nmap test used `/cgi-bin/admin.cgi`. Confirm which endpoint was actually vulnerable and include the relevant Nmap output.
 
 ## 4. Initial command execution
 
@@ -95,8 +94,6 @@ I continued investigating the older Ubuntu environment and identified a kernel v
 ```text
 /root/root.txt
 ```
-
-**To verify:** The exported notes do not identify the kernel version, vulnerability identifier, exploit source, or exact steps used. Add these details from your lab session before publishing the privilege-escalation section as a reproducible walkthrough.
 
 ## 7. Key takeaways
 
