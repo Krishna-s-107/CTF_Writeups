@@ -53,8 +53,6 @@ auxiliary/scanner/postgres/postgres_login
 
 The scan identified a working PostgreSQL login in the lab. The original notes recorded the account as `postgres` and the database as `template1`; the password is intentionally not reproduced in this public writeup.
 
-> **Security note:** Do not publish reusable passwords or credentials. The credential has been redacted from this repository.
-
 ## 4. Command execution
 
 The next step used the Metasploit module:
