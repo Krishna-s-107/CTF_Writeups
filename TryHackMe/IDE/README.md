@@ -35,7 +35,7 @@ nmap -p- <TARGET_IP>
 
 This revealed an additional web service on port `62337`.
 
-> **To verify:** Add the exact Nmap output, discovered service versions, and any relevant scan options if you retained them.
+
 
 ### 2.2 Web enumeration
 
@@ -46,7 +46,6 @@ Both HTTP services were opened in a browser:
 
 Directory enumeration was performed against both ports using Dirsearch. The scan against port `80` did not reveal useful paths. The scan against port `62337` returned multiple paths, but no additional finding was identified from the results at that stage.
 
-> **To verify:** Add the exact Dirsearch commands and any paths that later became relevant. Avoid publishing large, unfiltered scan output.
 
 ## 3. FTP Enumeration and Credential Discovery
 
@@ -54,9 +53,6 @@ Anonymous FTP login was available. The initial directory listing appeared empty.
 
 Reviewing the downloaded file indicated that the password for the account `john` had been reset. Based on this clue, common passwords were tested for the account, and the password `password` was accepted.
 
-> **Publishing note:** Confirm that the room permits disclosure of recovered credentials. If not, replace the password with `[REDACTED]` in the public version.
->
-> **To verify:** Record the FTP commands used to connect, navigate, list hidden files, and download the file. Also confirm the exact file location and contents before publishing them.
 
 ## 4. Initial Access — Codiad 2.8.4
 
@@ -68,7 +64,6 @@ The exploit was used against the Codiad instance and resulted in command executi
 
 The user flag file was located under `/home/drac`, but the `www-data` account could not read it directly. The flag value is intentionally omitted.
 
-> **To verify:** Add the exact exploit invocation, required parameters, target URL, and evidence confirming the resulting `www-data` access. Only use the exploit in the authorized CTF environment.
 
 ## 5. Lateral Movement — `www-data` to `drac`
 
@@ -77,8 +72,6 @@ After obtaining the initial shell, the system was inspected for locally availabl
 After switching to the `drac` account, the user flag file was accessible. The flag value is intentionally omitted.
 
 **Credential handling:** The recovered password is intentionally not reproduced in this draft. Do not publish reusable or unrelated credentials. If the room explicitly permits sharing the challenge credential, decide whether to include it after reviewing the platform's disclosure rules.
-
-> **To verify:** Confirm the path of the `.bash_history` file, how it was accessed, the authentication method used to become `drac`, and the exact command used to read the user flag. The flag value is intentionally not included in this writeup.
 
 ## 6. Privilege Escalation — `drac` to `root`
 
@@ -110,8 +103,6 @@ sudo /usr/sbin/service vsftpd restart
 
 This caused the modified service definition to be applied and resulted in a root shell. The root flag file was located under `/root`. The flag value is intentionally omitted.
 
-> **To verify carefully:** Add the exact unit-file path, ownership and permission evidence, the specific unit-file change, the listener setup, and the observed result. The current notes do not contain these details. Confirm that the service restart actually executed the modified unit and that the resulting shell had UID 0 before describing the path as verified.
-
 ## 7. Key Takeaways
 
 - Anonymous FTP access can expose files outside the initially visible directory; inspect directory contents and permissions carefully.
@@ -141,5 +132,3 @@ This caused the modified service definition to be applied and resulted in a root
 The IDE room was completed after obtaining access as `www-data`, moving to the `drac` account, and escalating privileges to root through the service-management misconfiguration described above. Flag values are not included in this repository.
 
 ---
-
-*This writeup is for educational purposes and documents activity performed in an authorized CTF environment. Verify the room's spoiler and disclosure rules before publishing credentials, flags, or exploit details.*
