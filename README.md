@@ -12,11 +12,13 @@ The writeups are based on my own lab notes. Where an original note did not conta
 | Injectics | Web enumeration, SQL injection, Twig SSTI | [Injectics](TryHackMe/Injectics/README.md) |
 | Ollie | Directory enumeration, phpIPAM, SQL injection, command execution, privilege escalation | [Ollie](TryHackMe/Ollie/README.md) |
 | Oday | Web enumeration, SSH key discovery, Shellshock, Linux privilege escalation | [Oday](TryHackMe/Oday/README.md) |
+| IDE | Anonymous FTP, Codiad 2.8.4, remote code execution, credential discovery, systemd/service privilege escalation | [IDE](TryHackMe/IDE/README.md) |
 
 ## Tools and techniques documented
 
 - Nmap
 - Dirsearch
+- FTP
 - Caido
 - PostgreSQL client (`psql`)
 - Metasploit Framework
@@ -24,6 +26,8 @@ The writeups are based on my own lab notes. Where an original note did not conta
 - SSH
 - Browser developer tools / page source
 - Twig template injection testing
+- Codiad vulnerability research
+- Linux service and systemd permission analysis
 
 Tools and techniques will be added as I complete more rooms.
 
@@ -41,6 +45,6 @@ Each challenge writeup aims to include:
 
 ## Disclaimer
 
-These notes are for education and skill development. All testing described here should be performed only in the corresponding authorized TryHackMe room or another environment where you have explicit permission.
+These notes are for education and skill development. All testing described here should be performed only in the corresponding authorized CTF room or another environment where you have explicit permission.
 
-Some challenge details, credentials, flags, and target addresses may be temporary or sensitive to the lab. They are intentionally omitted or generalized where appropriate. Follow the platform's rules before publishing flags or complete solutions.
+Some challenge details, credentials, flag values, and target addresses may be temporary or sensitive to the lab. Flag values are intentionally not included; other sensitive details are omitted or generalized where appropriate. Follow the platform's rules before publishing flags or complete solutions.
