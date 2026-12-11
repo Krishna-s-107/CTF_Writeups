@@ -3,8 +3,7 @@
 > **Room name:** IDE  
 > **Platform:** TryHackMe  
 > **Category:** Enumeration, Web Exploitation, Linux Privilege Escalation  
-> **Difficulty:** Not recorded  
-> **Status:** Draft — verify the marked details before publishing
+
 
 ## 1. Overview
 
